@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>钓鱼大师 AI 智能体 — CYZ 案例</title>
+  <meta name="description" content="基于 Spring AI + 阿里云百炼的 ReAct 智能体案例">
+  <meta property="og:title" content="钓鱼大师 AI 智能体 — CYZ 案例">
+  <meta property="og:description" content="Spring AI + 阿里云百炼构建的 ReAct 智能体，7 大工具 + 4 大钓鱼场景">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@panzoom/panzoom@4.6.0/dist/panzoom.min.js"></script>
+  <script src="../assets/js/workflow-canvas.js"></script>
+  <script src="../assets/js/workflow-data-cyz.js"></script>
+  <script src="../assets/js/workflow-data-cyz-state.js"></script>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="../index.html" class="nav-logo">🧠 CYZ</a>
+    <a href="../index.html" class="nav-back">← 返回首页</a>
+  </div>
+</nav>
+
+<div class="case-container">
+
+<!-- ========== Hero ========== -->
+<header class="case-hero">
+  <div class="breadcrumb"><a href="../index.html">首页</a> / <span>钓鱼大师 AI 智能体</span></div>
+  <h1>🎣 钓鱼大师 AI 智能体</h1>
+  <p class="subtitle">基于 Spring AI + 阿里云百炼的 ReAct 智能体，7 大工具 + 4 大场景，从检索到生成完整闭环。</p>
+  <div class="meta">
+    <span class="tag">Java 17</span>
+    <span class="tag">Spring Boot 3.4.4</span>
+    <span class="tag">Spring AI 1.0</span>
+    <span class="tag">DashScope</span>
+    <span class="tag">Maven</span>
+    <a class="badge badge-gh" href="https://github.com/cyz2004/cyz-ai-agent" target="_blank" rel="noopener">🔗 GitHub</a>
+    <a class="badge badge-demo" href="http://47.100.69.114/api/" target="_blank" rel="noopener">🌐 在线 Demo</a>
+  </div>
+</header>
+
+<!-- ========== 1. 项目概览 ========== -->
+<section class="section reveal" id="overview">
+  <h2><span class="num">01.</span> 项目概览</h2>
+  <p>
+    <strong>钓鱼大师</strong> 是一个面向钓鱼爱好者的 AI 对话智能体，解决了"钓鱼知识分散、新手入门难、家庭沟通难"等实际问题。
+    技术层面，它参考了 <a href="https://github.com/mannaandpoem/OpenManus" target="_blank" rel="noopener" style="color:var(--accent)">OpenManus</a>
+    的 ReAct 架构，在 Spring AI 框架下实现了自主推理-行动循环。
+  </p>
+
+  <h3>核心特性</h3>
+  <ul>
+    <li><strong>4 大场景入口</strong>：家庭沟通话术 / 空军情绪疏导 / 钓点选择建议 / 打窝技巧指导</li>
+    <li><strong>ReAct 智能体</strong>：三层继承 BaseAgent → ReActAgent → ToolCallAgent，手动控制每步推理-行动循环</li>
+    <li><strong>完整 RAG 流水线</strong>：Markdown 文档加载 → Token 切分 → 关键词增强 → 向量检索 → 查询重写</li>
+    <li><strong>7 大工具</strong>：网页搜索、内容抓取、文件读写、资源下载、终端操作、PDF 生成、任务终止</li>
+    <li><strong>3 种 SSE 方案</strong>：Flux、ServerSentEvent 包装、SseEmitter，适配不同前端场景</li>
+    <li><strong>对话持久化</strong>：Kryo 序列化文件存储，重启不丢失会话历史</li>
+  </ul>
+</section>
+
+<!-- ========== 2. 架构设计 ========== -->
+<section class="section reveal" id="architecture">
+  <h2><span class="num">02.</span> 架构设计</h2>
+
+  <h3>系统架构图 <small style="color:var(--text-tertiary);font-weight:400;font-size:.75rem">🖱 拖拽 · 滚轮缩放</small></h3>
+  <div id="arch-cyz" class="wf-canvas"></div>
+
+  <h3>ReAct Agent 状态机 <small style="color:var(--text-tertiary);font-weight:400;font-size:.75rem">🖱 拖拽 · 滚轮缩放</small></h3>
+  <div id="state-cyz" class="wf-canvas" style="height:280px"></div>
+
+  <h3>关键设计决策</h3>
+  <ul>
+    <li><strong>为什么自己写 Agent 循环而非用 Spring AI 内置？</strong>Spring AI 的 ToolExecution 是黑盒；手动控制每一步 think/act 可以拿到中间推理结果、更灵活地处理工具异常和重试。</li>
+    <li><strong>Kryo 序列化做对话持久化</strong>：Java 原生序列化冗长且不安全；Kryo 二进制紧凑（10x 压缩），重启恢复快。</li>
+    <li><strong>三种 SSE 方案共存</strong>：Flux 最简单适合调试；ServerSentEvent 包装适合规范前端；SseEmitter 兼容老版本 Spring。</li>
+    <li><strong>查询重写 (QueryRewriter)</strong>：用户输入口语化（"鲫鱼吃啥"），重写成"鲫鱼饵料配方推荐"再送向量检索，召回率提升明显。</li>
+  </ul>
+</section>
+
+<!-- ========== 3. 功能演示 ========== -->
+<section class="section reveal" id="demo">
+  <h2><span class="num">03.</span> 功能演示</h2>
+
+  <h3>四大场景入口</h3>
+  <div class="screenshot-grid">
+    <img src="../images/cyz-ai-agent/family-talk.png" data-full="../images/cyz-ai-agent/family-talk.png" alt="家庭沟通话术">
+    <img src="../images/cyz-ai-agent/console-empty.png" data-full="../images/cyz-ai-agent/console-empty.png" alt="空军情绪疏导">
+    <img src="../images/cyz-ai-agent/spot-advice.png" data-full="../images/cyz-ai-agent/spot-advice.png" alt="钓点选择建议">
+    <img src="../images/cyz-ai-agent/baiting-guide.png" data-full="../images/cyz-ai-agent/baiting-guide.png" alt="打窝技巧指导">
+  </div>
+
+  <div class="callout">
+    💡 <strong>在线体验</strong>：已部署上线
+    <a href="http://47.100.69.114/api/" target="_blank" rel="noopener">http://47.100.69.114/api/</a>，
+    4 大场景 SSE 流式对话 + Manus 超级智能体均可直接使用。
+  </div>
+</section>
+
+<!-- ========== 4. 项目复盘 ========== -->
+<section class="section reveal" id="retrospective">
+  <h2><span class="num">04.</span> 项目复盘</h2>
+
+  <div class="retro-grid">
+
+    <div class="retro-col good">
+      <h4>✅ 做得好的</h4>
+      <ul>
+        <li>自己写 Agent 循环比依赖框架更灵活，调试时可以拿到每一步的 think/act 中间态</li>
+        <li>RAG 流水线的查询重写环节效果显著，用户口语 query 召回率明显提升</li>
+        <li>Kryo 序列化让对话记忆持久化变得简单，重启服务秒恢复</li>
+        <li>SSE 三种方案同时提供，实际接入前端时可以按需选择最合适的</li>
+      </ul>
+    </div>
+
+    <div class="retro-col bad">
+      <h4>❌ 踩坑的</h4>
+      <ul>
+        <li>DashScope API 有并发限流，初期没做重试/退避导致高峰期对话中断</li>
+        <li>向量检索在知识库只有 4 篇文档时过度设计——小规模直接用全文匹配更简单</li>
+        <li>Kryo 类结构变更后反序列化失败，需要一个版本号机制</li>
+        <li>部署时忘记配置安全组端口，排查了半天</li>
+      </ul>
+    </div>
+
+    <div class="retro-col next">
+      <h4>🔄 如果重来…</h4>
+      <ul>
+        <li>更早引入 RAG 评估机制（检索命中率指标），量化查询重写的收益</li>
+        <li>先做简单的 In-Memory Memory，Kryo 文件存储等到真正需要持久化时再引入</li>
+        <li>Agent 工具调用加上超时控制，避免单个工具卡死整个循环</li>
+        <li>用 Langfuse / MLflow 做 LLM 调用的可观测性，而不仅仅是 log 打印</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<!-- ========== 源码目录 ========== -->
+<section class="section reveal" id="source">
+  <h2><span class="num">05.</span> 源码结构</h2>
+  <div class="src-tree">
+<span class="dir">src/main/java/com/cyz2004/cyzaiagent/</span>
+├── <span class="dir">advisor/</span>              <span class="cmt">// 拦截器</span>
+│   ├── <span class="file">MyLoggerAdvisor.java</span>     <span class="cmt">请求/响应日志</span>
+│   └── <span class="file">ReReadingAdvisor.java</span>   <span class="cmt">Re² 重读增强</span>
+├── <span class="dir">agent/</span>                 <span class="cmt">// ReAct Agent 框架</span>
+│   ├── <span class="file">BaseAgent.java</span>          <span class="cmt">状态机 + 执行循环</span>
+│   ├── <span class="file">ReActAgent.java</span>         <span class="cmt">think() + act()</span>
+│   ├── <span class="file">ToolCallAgent.java</span>      <span class="cmt">工具调用实现</span>
+│   └── <span class="file">FishingManus.java</span>       <span class="cmt">超级智能体</span>
+├── <span class="dir">controller/</span>            <span class="cmt">// API 入口</span>
+│   ├── <span class="file">AiController.java</span>       <span class="cmt">13 个对话接口</span>
+│   └── <span class="file">HealthController.java</span>   <span class="cmt">健康检查</span>
+├── <span class="dir">app/</span>
+│   └── <span class="file">FishingApp.java</span>         <span class="cmt">对话编排核心</span>
+├── <span class="dir">tools/</span>                 <span class="cmt">// 7 大工具</span>
+│   ├── <span class="file">WebSearchTool.java</span>
+│   ├── <span class="file">WebScrapingTool.java</span>
+│   ├── <span class="file">FileOperationTool.java</span>
+│   ├── <span class="file">ResourceDownloadTool.java</span>
+│   ├── <span class="file">TerminalOperationTool.java</span>
+│   ├── <span class="file">PDFGenerationTool.java</span>
+│   └── <span class="file">TerminateTool.java</span>
+├── <span class="dir">rag/</span>                   <span class="cmt">// RAG 知识库</span>
+│   ├── <span class="file">FishingAppDocumentLoader.java</span>
+│   ├── <span class="file">FishingAppVectorStoreConfig.java</span>
+│   ├── <span class="file">QueryRewriter.java</span>       <span class="cmt">查询重写</span>
+│   ├── <span class="file">MyKeywordEnricher.java</span>    <span class="cmt">关键词增强</span>
+│   └── <span class="file">MyTokenTextSplitter.java</span>  <span class="cmt">Token 切分</span>
+├── <span class="dir">ChatMemory/</span>
+│   └── <span class="file">FileBasedChatMemory.java</span> <span class="cmt">Kryo 持久化</span>
+└── <span class="dir">config/</span>
+    └── <span class="file">CorsConfig.java</span>
+  </div>
+</section>
+
+</div><!-- /case-container -->
+
+<footer class="footer">
+  © 2026 CYZ &nbsp;·&nbsp; <a href="../index.html">返回首页</a> &nbsp;·&nbsp;
+  其他案例：<a href="lunwencyz.html">📝 论文写作智能体</a> &nbsp;·&nbsp;
+  <a href="https://github.com/cyz2004/cyz-ai-agent" target="_blank" rel="noopener">GitHub</a>
+</footer>
+
+<script src="../assets/js/main.js"></script>
+<script>
+  (function() {
+    if (typeof WorkflowCanvas === 'undefined' || typeof FISHING_ARCH_DATA === 'undefined') return;
+    const el = document.getElementById('arch-cyz');
+    if (!el) return;
+    const wf = new WorkflowCanvas({ container: el, nodes: FISHING_ARCH_DATA.nodes, edges: FISHING_ARCH_DATA.edges });
+    if (typeof Panzoom === 'undefined') return;
+    setTimeout(() => {
+      const svg = el.querySelector('svg');
+      if (!svg) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'panzoom-wrap';
+      svg.parentNode.insertBefore(wrap, svg);
+      wrap.appendChild(svg);
+      const pz = Panzoom(wrap, { maxScale: 3, minScale: 0.3, canvas: true, animate: true, cursor: 'grab' });
+      wrap.addEventListener('wheel', (e) => { e.preventDefault(); pz.zoomWithWheel(e); }, { passive: false });
+      // node hover → highlight connected
+      el.querySelectorAll('.wf-node').forEach(nodeEl => {
+        nodeEl.addEventListener('mouseenter', () => {
+          const nid = nodeEl.getAttribute('data-node-id');
+          const connected = new Set([nid]);
+          FISHING_ARCH_DATA.edges.forEach(e => { if (e.from === nid) connected.add(e.to); if (e.to === nid) connected.add(e.from); });
+          el.classList.add('dimmed');
+          el.querySelectorAll('.wf-node').forEach(n => { if (connected.has(n.getAttribute('data-node-id'))) n.classList.add('connected'); });
+          el.querySelectorAll('.wf-edge-group').forEach(ed => { const d = ed.getAttribute('data-edge').split('-'); if (d[0] === nid || d[1] === nid) ed.classList.add('connected'); });
+        });
+        nodeEl.addEventListener('mouseleave', () => {
+          el.classList.remove('dimmed');
+          el.querySelectorAll('.wf-node,.wf-edge-group').forEach(e => e.classList.remove('connected'));
+        });
+      });
+    }, 300);
+  })();
+</script>
+<script>
+  // ReAct state machine canvas
+  (function() {
+    if (typeof WorkflowCanvas === 'undefined' || typeof REACT_STATE_DATA === 'undefined') return;
+    const el = document.getElementById('state-cyz');
+    if (!el) return;
+    const wf = new WorkflowCanvas({ container: el, nodes: REACT_STATE_DATA.nodes, edges: REACT_STATE_DATA.edges });
+    if (typeof Panzoom === 'undefined') return;
+    setTimeout(() => {
+      const svg = el.querySelector('svg');
+      if (!svg) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'panzoom-wrap';
+      svg.parentNode.insertBefore(wrap, svg);
+      wrap.appendChild(svg);
+      const pz = Panzoom(wrap, { maxScale: 2.5, minScale: 0.4, canvas: true, animate: true, cursor: 'grab' });
+      wrap.addEventListener('wheel', (e) => { e.preventDefault(); pz.zoomWithWheel(e); }, { passive: false });
+      el.querySelectorAll('.wf-node').forEach(nodeEl => {
+        nodeEl.addEventListener('mouseenter', () => {
+          const nid = nodeEl.getAttribute('data-node-id');
+          const connected = new Set([nid]);
+          REACT_STATE_DATA.edges.forEach(e => { if (e.from === nid) connected.add(e.to); if (e.to === nid) connected.add(e.from); });
+          el.classList.add('dimmed');
+          el.querySelectorAll('.wf-node').forEach(n => { if (connected.has(n.getAttribute('data-node-id'))) n.classList.add('connected'); });
+          el.querySelectorAll('.wf-edge-group').forEach(ed => { const d = ed.getAttribute('data-edge').split('-'); if (d[0] === nid || d[1] === nid) ed.classList.add('connected'); });
+        });
+        nodeEl.addEventListener('mouseleave', () => {
+          el.classList.remove('dimmed');
+          el.querySelectorAll('.wf-node,.wf-edge-group').forEach(e => e.classList.remove('connected'));
+        });
+      });
+    }, 300);
+  })();
+</script>
+</body>
+</html>

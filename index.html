@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CYZ — AI Engineer</title>
+  <meta name="description" content="个人主页 — AI Agent 项目案例展示">
+  <meta property="og:title" content="CYZ — AI Engineer">
+  <meta property="og:description" content="两个 AI Agent 项目案例：钓鱼大师智能体 & 论文写作智能体">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://cyz2004.github.io/images/og-preview.png">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">🧠 CYZ</a>
+  </div>
+</nav>
+
+<!-- ================================================================
+     DESK SCENE
+     Monitor (top) → Stand → Desk → Keyboard + Mouse (bottom)
+     ================================================================ -->
+<section class="desk-scene reveal">
+
+  <!-- === Monitor === -->
+  <div class="monitor-outer" id="js-monitor-area">
+    <div class="monitor-bezel">
+      <div class="monitor-inner">
+        <div class="scr-bar">
+          <span class="scr-dot r"></span>
+          <span class="scr-dot y"></span>
+          <span class="scr-dot g"></span>
+          <span class="scr-title">portfolio — localhost</span>
+        </div>
+        <div class="scr-cards">
+          <a href="case/cyz-ai-agent.html" class="scr-card">
+            <span class="scr-icon">🎣</span>
+            <div>
+              <div class="scr-name">钓鱼大师 AI 智能体</div>
+              <div class="scr-sub">Spring AI · 百炼 · ReAct · 7 Tools</div>
+            </div>
+            <span class="scr-arrow">→</span>
+          </a>
+          <a href="case/lunwencyz.html" class="scr-card">
+            <span class="scr-icon">📝</span>
+            <div>
+              <div class="scr-name">论文写作智能体</div>
+              <div class="scr-sub">DeepSeek · 检索→撰写→修订</div>
+            </div>
+            <span class="scr-arrow">→</span>
+          </a>
+        </div>
+        <div class="scr-term">
+          <span class="scr-prompt">❯</span>
+          <span class="scr-cmd">cat /home/cyz/projects.md</span>
+          <span class="scr-cursor">▌</span>
+        </div>
+      </div>
+    </div>
+    <div class="monitor-stand">
+      <div class="stand-neck"></div>
+      <div class="stand-base"></div>
+    </div>
+  </div>
+
+  <!-- === Desk: keyboard + mouse === -->
+  <div class="desk-area">
+    <div class="desk-board">
+      <!-- Keyboard: 5 rows, Chinese/keyword keys highlighted -->
+      <div class="keyboard-big">
+        <!-- Row 0 — normal -->
+        <div class="krow">
+          <span class="key k-sm">~</span><span class="key k-sm">1</span><span class="key k-sm">2</span><span class="key k-sm">3</span><span class="key k-sm">4</span><span class="key k-sm">5</span><span class="key k-sm">6</span><span class="key k-sm">7</span><span class="key k-sm">8</span><span class="key k-sm">9</span><span class="key k-sm">0</span><span class="key k-med">=</span><span class="key k-lg">⌫</span>
+        </div>
+        <!-- Row 1 -->
+        <div class="krow">
+          <span class="key k-lg">Tab</span>
+          <span class="key accent">Hi</span><span class="key accent">，</span><span class="key accent">我</span><span class="key accent">是</span>
+          <span class="key accent brand">CYZ</span>
+          <span class="key accent">AI</span>
+          <span class="key accent">Engineer</span>
+          <span class="key accent">全</span><span class="key accent">栈</span><span class="key accent">偏</span><span class="key accent">后</span>
+          <span class="key k-lg">\</span>
+        </div>
+        <!-- Row 2 -->
+        <div class="krow">
+          <span class="key k-xl">Caps</span>
+          <span class="key accent">折</span><span class="key accent">腾</span>
+          <span class="key accent brand">Agent</span>
+          <span class="key accent">搭</span><span class="key accent">过</span>
+          <span class="key accent brand">ReAct</span>
+          <span class="key accent">智</span><span class="key accent">能</span><span class="key accent">体</span>
+          <span class="key accent">论</span><span class="key accent">文</span>
+          <span class="key k-xl">Enter</span>
+        </div>
+        <!-- Row 3 -->
+        <div class="krow">
+          <span class="key k-xxl">Shift</span>
+          <span class="key accent">写</span><span class="key accent">作</span><span class="key accent">流</span><span class="key accent">水</span><span class="key accent">线</span>
+          <span class="key accent brand">RAG</span>
+          <span class="key accent">知</span><span class="key accent">识</span><span class="key accent">库</span>
+          <span class="key accent brand">→</span>
+          <span class="key k-xxl">Shift</span>
+        </div>
+        <!-- Row 4 -->
+        <div class="krow">
+          <span class="key k-med">Ctrl</span><span class="key k-med">Win</span><span class="key k-med">Alt</span>
+          <span class="key k-space">把 LLM 变成能干活的东西 · 两个 AI Agent 项目从架构到落地</span>
+          <span class="key k-med">Alt</span><span class="key k-sm">Fn</span><span class="key k-med">Ctrl</span>
+        </div>
+      </div>
+
+      <!-- Mouse -->
+      <div class="mouse-big" id="js-mouse-visual"></div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ======== Below ======== -->
+<div class="links-bottom reveal">
+  <a href="https://github.com/cyz2004" target="_blank" rel="noopener">GitHub</a>
+  <a href="mailto:2945414705@qq.com">Email</a>
+</div>
+
+<footer class="footer">
+  © 2026 CYZ &nbsp;·&nbsp; <a href="PLAN.md">搭建计划</a>
+</footer>
+
+<script src="assets/js/main.js"></script>
+<script>
+  // Mouse follows cursor in screen area
+  (function(){
+    var monitor = document.getElementById('js-monitor-area');
+    var mouseEl = document.getElementById('js-mouse-visual');
+    if (!monitor || !mouseEl) return;
+
+    var rect;
+    function uR(){ rect = monitor.getBoundingClientRect(); }
+    uR(); window.addEventListener('resize', uR);
+
+    var over = false, tx = 0, ty = 0, cx = 0, cy = 0;
+
+    monitor.addEventListener('mouseenter', function(){ over = true; uR(); });
+    monitor.addEventListener('mouseleave', function(){ over = false; tx = 0; ty = 0; });
+    monitor.addEventListener('mousemove', function(e){
+      if (!over) return;
+      var rx = (e.clientX - rect.left) / rect.width;
+      var ry = (e.clientY - rect.top) / rect.height;
+      tx = -12 + rx * 24;
+      ty = -4 + ry * 8;
+    });
+    (function anim(){
+      cx += (tx - cx) * 0.08;
+      cy += (ty - cy) * 0.08;
+      mouseEl.style.transform = 'translate(' + cx.toFixed(1) + 'px, ' + cy.toFixed(1) + 'px)';
+      requestAnimationFrame(anim);
+    })();
+  })();
+</script>
+</body>
+</html>

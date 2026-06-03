@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>论文写作智能体 — CYZ 案例</title>
+  <meta name="description" content="基于 DeepSeek 的对话式论文写作 AI 助手案例">
+  <meta property="og:title" content="论文写作智能体 — CYZ 案例">
+  <meta property="og:description" content="DeepSeek 驱动的对话式论文写作 AI 助手：检索→大纲→撰写→多候选择优→修订全流程">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@panzoom/panzoom@4.6.0/dist/panzoom.min.js"></script>
+  <script src="../assets/js/workflow-canvas.js"></script>
+  <script src="../assets/js/workflow-data-lunwen.js"></script>
+  <script src="../assets/js/workflow-data-lunwen-loop.js"></script>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="../index.html" class="nav-logo">🧠 CYZ</a>
+    <a href="../index.html" class="nav-back">← 返回首页</a>
+  </div>
+</nav>
+
+<div class="case-container">
+
+<!-- ========== Hero ========== -->
+<header class="case-hero">
+  <div class="breadcrumb"><a href="../index.html">首页</a> / <span>论文写作智能体</span></div>
+  <h1>📝 论文写作智能体</h1>
+  <p class="subtitle">基于 DeepSeek 的对话式论文写作 AI 助手——从文献检索到成文定稿，全流程自动化。</p>
+  <div class="meta">
+    <span class="tag">Python 3</span>
+    <span class="tag">DeepSeek API</span>
+    <span class="tag">OpenAlex</span>
+    <span class="tag">arXiv</span>
+    <span class="tag">CLI</span>
+    <a class="badge badge-gh" href="https://github.com/cyz2004/lunwencyz" target="_blank" rel="noopener">🔗 GitHub</a>
+  </div>
+</header>
+
+<!-- ========== 1. 项目概览 ========== -->
+<section class="section reveal" id="overview">
+  <h2><span class="num">01.</span> 项目概览</h2>
+  <p>
+    <strong>论文写作智能体 (LunWen CYZ)</strong> 是一个基于对话的学术写作 AI 助手。
+    用户通过 CLI 输入主题 + 上传参考文件，系统自动完成：
+    意图理解 → 文献检索去重 → 大纲生成 → 逐章撰写 → 多候选择优 → 质量评估 → 自动修订循环。
+    支持本科论文、毕业论文、学术短文等多种写作场景。
+  </p>
+
+  <h3>核心特性</h3>
+  <ul>
+    <li><strong>多格式文件解析</strong>：支持 .docx / .pdf / .pptx / .txt / .xlsx / .csv / 图片</li>
+    <li><strong>文献管理</strong>：手动 .bib/.csv 导入 + 自动 OpenAlex/Crossref/arXiv/Semantic Scholar 检索 → 合并去重</li>
+    <li><strong>逐章撰写</strong>：按大纲章节逐一生成 Markdown，支持毕业论文 TechSpec 与用户锁定技术 JSON 合并</li>
+    <li><strong>多候选择优 (Multi-Candidate)</strong>：指定章节生成多个初稿候选人，LLM 择优或融合</li>
+    <li><strong>质量评估与自动修订</strong>：多维度打分（0–10），循环修订直到达到阈值；毕业论文有静态规则 error/warning 分级</li>
+    <li><strong>运行诊断</strong>：JSONL 事件日志 + 规则聚合 + 终端摘要，方便排查质量问题</li>
+  </ul>
+</section>
+
+<!-- ========== 2. 架构设计 ========== -->
+<section class="section reveal" id="architecture">
+  <h2><span class="num">02.</span> 架构设计</h2>
+
+  <h3>系统架构图 <small style="color:var(--text-tertiary);font-weight:400;font-size:.75rem">🖱 拖拽 · 滚轮缩放</small></h3>
+  <div id="arch-lunwen" class="wf-canvas"></div>
+
+  <h3>撰写 + 修订循环流程 <small style="color:var(--text-tertiary);font-weight:400;font-size:.75rem">🖱 拖拽 · 滚轮缩放</small></h3>
+  <div id="loop-lunwen" class="wf-canvas" style="height:320px"></div>
+
+  <h3>关键设计决策</h3>
+  <ul>
+    <li><strong>状态机驱动的 Controller</strong>：对话不是直线而是分支——用户随时可以插入新需求、调整大纲、指定章节重写。状态机让每种意图有明确的 transition。</li>
+    <li><strong>文献池 (ReferenceStore) + 去重 (Dedup)</strong>：手动导入和自动检索来源不同、格式不同，统一归入 ReferenceStore 后按 title/DOI/author-year 三重去重。</li>
+    <li><strong>Multi-Candidate 选优</strong>：一次性生成 2-3 篇初稿候选，LLM 自身打分选最优，避免单次生成质量波动（对长章节尤其有效）。</li>
+    <li><strong>修订循环退出策略</strong>：普通模式靠评分阈值；毕业论文模式额外引入 error/warning 规则——error 不清零不能退出，warning 超过 N 条也不能退出。</li>
+    <li><strong>诊断 JSONL 零 LLM 开销</strong>：Diagnosis 子系统只做规则匹配和统计，不调 LLM，可以随时跑出来看"哪章修订次数最多""哪种 error 最频繁"。</li>
+  </ul>
+</section>
+
+<!-- ========== 3. 功能演示 ========== -->
+<section class="section reveal" id="demo">
+  <h2><span class="num">03.</span> 功能演示</h2>
+
+  <h3>终端录屏：完整写作流程</h3>
+  <div class="video-wrap">
+    <video src="../videos/lunwencyz/demo-full.mp4" controls preload="metadata" style="width:100%;border-radius:8px;">
+      你的浏览器不支持视频播放。
+    </video>
+  </div>
+
+  <h3>关键环节截图</h3>
+  <div class="screenshot-grid">
+    <img src="../images/lunwencyz/ref-search.png" data-full="../images/lunwencyz/ref-search.png" alt="文献检索结果与去重摘要">
+    <img src="../images/lunwencyz/outline.png" data-full="../images/lunwencyz/outline.png" alt="大纲生成与用户确认交互">
+    <img src="../images/lunwencyz/evaluation.png" data-full="../images/lunwencyz/evaluation.png" alt="多维度评估面板">
+    <img src="../images/lunwencyz/output.png" data-full="../images/lunwencyz/output.png" alt="输出文件：封面+目录+正文">
+  </div>
+
+  <div class="callout">
+    🎥 <strong>录屏已上线</strong>：上方为一次完整写作会话实录（CLI 启动 → 文件上传 → 检索 → 大纲 → 撰写 → 修订 → 输出），约 20 秒。
+  </div>
+</section>
+
+<!-- ========== 4. 项目复盘 ========== -->
+<section class="section reveal" id="retrospective">
+  <h2><span class="num">04.</span> 项目复盘</h2>
+
+  <div class="retro-grid">
+
+    <div class="retro-col good">
+      <h4>✅ 做得好的</h4>
+      <ul>
+        <li>Controller 状态机设计让对话流变得可控，支持用户中途插话、调头改大纲</li>
+        <li>Multi-Candidate 选优对长章节质量提升明显，单次生成落选的候选也可以作为灵感保留</li>
+        <li>文献去重三重策略（title + DOI + author-year）覆盖了 95% 以上的重复场景</li>
+        <li>诊断子系统零 LLM 开销，出问题时先跑诊断看数据，不用盲目加 prompt</li>
+        <li>写了很多 README + front matter，Agent 自己能定位到文档入口</li>
+      </ul>
+    </div>
+
+    <div class="retro-col bad">
+      <h4>❌ 踩坑的</h4>
+      <ul>
+        <li>DeepSeek 的评分量纲不稳定——同一篇初稿隔几分钟评分差 2 分，后来加了多次平均</li>
+        <li>免费学术 API（OpenAlex/Crossref）返回质量参差不齐，需要额外的字段完整性校验</li>
+        <li>多候选生成会成倍消耗 Token，需要精细控制——不是所有章节都值得 multi-candidate</li>
+        <li>claude.ai WebFetch 在学术数据库页面上表现不稳定，降级到直接调 API 才稳定</li>
+        <li>cli 的交互体验一开始很差——终端里刷屏太多，后来用 presenter 层统一了输出格式</li>
+      </ul>
+    </div>
+
+    <div class="retro-col next">
+      <h4>🔄 如果重来…</h4>
+      <ul>
+        <li>先写诊断再写核心流程——后期排查问题才知道诊断多有用</li>
+        <li>文献检索改用混合策略：免费 API 做初筛，付费 API（Semantic Scholar 推荐 API）做补全</li>
+        <li>初稿引擎和修订引擎拆成独立进程/微服务，方便独立扩缩和调试</li>
+        <li>加入流式输出（SSE），让用户在等待长章节生成时能看到进度</li>
+        <li>包装成 Web UI 而不是纯 CLI——降低了非技术用户的使用门槛</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<!-- ========== 源码目录 ========== -->
+<section class="section reveal" id="source">
+  <h2><span class="num">05.</span> 源码结构</h2>
+  <div class="src-tree">
+<span class="dir">lunwencyz/</span>
+├── <span class="file">main.py</span>                   <span class="cmt">CLI 入口</span>
+├── <span class="file">smoke_test.py</span>              <span class="cmt">冒烟测试</span>
+├── <span class="dir">config/</span>                  <span class="cmt">配置模板 + 锁定 TechSpec</span>
+├── <span class="dir">src/</span>
+│   ├── <span class="file">controller.py</span>         <span class="cmt">🎮 决策状态机</span>
+│   ├── <span class="file">planner.py</span>            <span class="cmt">意图理解 + 大纲</span>
+│   ├── <span class="file">retriever.py</span>          <span class="cmt">自适应检索</span>
+│   ├── <span class="file">ref_store.py</span>          <span class="cmt">文献池</span>
+│   ├── <span class="file">dedup.py</span>              <span class="cmt">去重逻辑</span>
+│   ├── <span class="file">parser.py</span>             <span class="cmt">文件解析</span>
+│   ├── <span class="file">manual_refs.py</span>         <span class="cmt">手动文献导入</span>
+│   ├── <span class="file">llm.py</span>                <span class="cmt">DeepSeek 客户端</span>
+│   ├── <span class="file">models.py</span>             <span class="cmt">Pydantic 数据模型</span>
+│   ├── <span class="file">memory.py</span>             <span class="cmt">对话记忆</span>
+│   ├── <span class="file">presenter.py</span>          <span class="cmt">终端展示层</span>
+│   ├── <span class="file">cover.py</span>              <span class="cmt">封面 / 目录</span>
+│   ├── <span class="dir">writing/</span>              <span class="cmt">✍️ 撰写子包</span>
+│   │   ├── <span class="file">draft_engine.py</span>
+│   │   ├── <span class="file">revision_engine.py</span>
+│   │   ├── <span class="file">revision_helpers.py</span>
+│   │   ├── <span class="file">tech_spec.py</span>
+│   │   ├── <span class="file">locked_tech_spec.py</span>
+│   │   ├── <span class="file">multi_candidate.py</span>
+│   │   ├── <span class="file">scope_enforce.py</span>
+│   │   ├── <span class="file">postprocess.py</span>
+│   │   ├── <span class="file">term_map.py</span>
+│   │   └── <span class="file">helpers.py</span>
+│   ├── <span class="dir">validation/</span>          <span class="cmt">✅ 评估子包</span>
+│   │   └── <span class="file">evaluator.py</span>
+│   └── <span class="dir">diagnosis/</span>           <span class="cmt">📊 诊断子包</span>
+│       ├── <span class="file">recorder.py</span>
+│       ├── <span class="file">analyzer.py</span>
+│       └── <span class="file">report.py</span>
+├── <span class="dir">tests/</span>                   <span class="cmt">测试基础设施</span>
+├── <span class="dir">outputs/</span>                 <span class="cmt">论文输出 + 诊断日志</span>
+├── <span class="dir">uploads/</span>                 <span class="cmt">上传文件临时目录</span>
+└── <span class="dir">doc/</span>                     <span class="cmt">项目文档 + 截图</span>
+  </div>
+</section>
+
+</div><!-- /case-container -->
+
+<footer class="footer">
+  © 2026 CYZ &nbsp;·&nbsp; <a href="../index.html">返回首页</a> &nbsp;·&nbsp;
+  其他案例：<a href="cyz-ai-agent.html">🎣 钓鱼大师 AI 智能体</a> &nbsp;·&nbsp;
+  <a href="https://github.com/cyz2004/lunwencyz" target="_blank" rel="noopener">GitHub</a>
+</footer>
+
+<script src="../assets/js/main.js"></script>
+<script>
+  (function() {
+    if (typeof WorkflowCanvas === 'undefined' || typeof LUNWEN_ARCH_DATA === 'undefined') return;
+    const el = document.getElementById('arch-lunwen');
+    if (!el) return;
+    const wf = new WorkflowCanvas({ container: el, nodes: LUNWEN_ARCH_DATA.nodes, edges: LUNWEN_ARCH_DATA.edges });
+    if (typeof Panzoom === 'undefined') return;
+    setTimeout(() => {
+      const svg = el.querySelector('svg');
+      if (!svg) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'panzoom-wrap';
+      svg.parentNode.insertBefore(wrap, svg);
+      wrap.appendChild(svg);
+      const pz = Panzoom(wrap, { maxScale: 3, minScale: 0.3, canvas: true, animate: true, cursor: 'grab' });
+      wrap.addEventListener('wheel', (e) => { e.preventDefault(); pz.zoomWithWheel(e); }, { passive: false });
+      el.querySelectorAll('.wf-node').forEach(nodeEl => {
+        nodeEl.addEventListener('mouseenter', () => {
+          const nid = nodeEl.getAttribute('data-node-id');
+          const connected = new Set([nid]);
+          LUNWEN_ARCH_DATA.edges.forEach(e => { if (e.from === nid) connected.add(e.to); if (e.to === nid) connected.add(e.from); });
+          el.classList.add('dimmed');
+          el.querySelectorAll('.wf-node').forEach(n => { if (connected.has(n.getAttribute('data-node-id'))) n.classList.add('connected'); });
+          el.querySelectorAll('.wf-edge-group').forEach(ed => { const d = ed.getAttribute('data-edge').split('-'); if (d[0] === nid || d[1] === nid) ed.classList.add('connected'); });
+        });
+        nodeEl.addEventListener('mouseleave', () => {
+          el.classList.remove('dimmed');
+          el.querySelectorAll('.wf-node,.wf-edge-group').forEach(e => e.classList.remove('connected'));
+        });
+      });
+    }, 300);
+  })();
+</script>
+<script>
+  // Writing loop canvas
+  (function() {
+    if (typeof WorkflowCanvas === 'undefined' || typeof WRITING_LOOP_DATA === 'undefined') return;
+    const el = document.getElementById('loop-lunwen');
+    if (!el) return;
+    const wf = new WorkflowCanvas({ container: el, nodes: WRITING_LOOP_DATA.nodes, edges: WRITING_LOOP_DATA.edges });
+    if (typeof Panzoom === 'undefined') return;
+    setTimeout(() => {
+      const svg = el.querySelector('svg');
+      if (!svg) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'panzoom-wrap';
+      svg.parentNode.insertBefore(wrap, svg);
+      wrap.appendChild(svg);
+      const pz = Panzoom(wrap, { maxScale: 2.5, minScale: 0.4, canvas: true, animate: true, cursor: 'grab' });
+      wrap.addEventListener('wheel', (e) => { e.preventDefault(); pz.zoomWithWheel(e); }, { passive: false });
+      el.querySelectorAll('.wf-node').forEach(nodeEl => {
+        nodeEl.addEventListener('mouseenter', () => {
+          const nid = nodeEl.getAttribute('data-node-id');
+          const connected = new Set([nid]);
+          WRITING_LOOP_DATA.edges.forEach(e => { if (e.from === nid) connected.add(e.to); if (e.to === nid) connected.add(e.from); });
+          el.classList.add('dimmed');
+          el.querySelectorAll('.wf-node').forEach(n => { if (connected.has(n.getAttribute('data-node-id'))) n.classList.add('connected'); });
+          el.querySelectorAll('.wf-edge-group').forEach(ed => { const d = ed.getAttribute('data-edge').split('-'); if (d[0] === nid || d[1] === nid) ed.classList.add('connected'); });
+        });
+        nodeEl.addEventListener('mouseleave', () => {
+          el.classList.remove('dimmed');
+          el.querySelectorAll('.wf-node,.wf-edge-group').forEach(e => e.classList.remove('connected'));
+        });
+      });
+    }, 300);
+  })();
+</script>
+</body>
+</html>
