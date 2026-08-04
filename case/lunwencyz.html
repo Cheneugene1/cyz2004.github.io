@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,8 +8,16 @@
   <meta property="og:title" content="论文写作智能体 — CYZ 案例">
   <meta property="og:description" content="DeepSeek 驱动的对话式论文写作 AI 助手：检索→大纲→撰写→多候选择优→修订全流程">
   <meta property="og:type" content="website">
+  <meta property="og:image" content="https://cyz2004.github.io/images/og-preview.png">
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('cyz-theme'); } catch (e) {}
+      if (!t) t = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
   <link rel="stylesheet" href="../assets/css/style.css">
-  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@panzoom/panzoom@4.6.0/dist/panzoom.min.js"></script>
   <script src="../assets/js/workflow-canvas.js"></script>
   <script src="../assets/js/workflow-data-lunwen.js"></script>
@@ -19,8 +27,23 @@
 
 <nav class="nav">
   <div class="nav-inner">
-    <a href="../index.html" class="nav-logo">🧠 CYZ</a>
-    <a href="../index.html" class="nav-back">← 返回首页</a>
+    <a href="../index.html" class="nav-logo">CYZ<span class="dot">.</span></a>
+    <div class="nav-links">
+      <a href="../index.html" class="nav-link">返回首页</a>
+      <button class="theme-toggle" aria-label="切换深色/浅色主题" type="button">
+        <span class="icon-sun">☀️</span><span class="icon-moon">🌙</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<nav class="case-subnav" aria-label="页面内导航">
+  <div class="case-subnav-inner">
+    <a href="#overview" class="subnav-link"><span class="sub-num">01</span>概览</a>
+    <a href="#architecture" class="subnav-link"><span class="sub-num">02</span>架构</a>
+    <a href="#demo" class="subnav-link"><span class="sub-num">03</span>演示</a>
+    <a href="#retrospective" class="subnav-link"><span class="sub-num">04</span>复盘</a>
+    <a href="#source" class="subnav-link"><span class="sub-num">05</span>源码</a>
   </div>
 </nav>
 
@@ -37,7 +60,7 @@
     <span class="tag">OpenAlex</span>
     <span class="tag">arXiv</span>
     <span class="tag">CLI</span>
-    <a class="badge badge-gh" href="https://github.com/cyz2004/lunwencyz" target="_blank" rel="noopener">🔗 GitHub</a>
+    <a class="badge badge-gh" href="https://github.com/Cheneugene1/lunwencyz" target="_blank" rel="noopener">🔗 GitHub</a>
   </div>
 </header>
 
@@ -66,11 +89,11 @@
 <section class="section reveal" id="architecture">
   <h2><span class="num">02.</span> 架构设计</h2>
 
-  <h3>系统架构图 <small style="color:var(--text-tertiary);font-weight:400;font-size:.75rem">🖱 拖拽 · 滚轮缩放</small></h3>
+  <h3>系统架构图 <small style="color:var(--text-3);font-weight:400;font-size:.75rem">🖱 拖拽 · 滚轮缩放</small></h3>
   <div id="arch-lunwen" class="wf-canvas"></div>
 
-  <h3>撰写 + 修订循环流程 <small style="color:var(--text-tertiary);font-weight:400;font-size:.75rem">🖱 拖拽 · 滚轮缩放</small></h3>
-  <div id="loop-lunwen" class="wf-canvas" style="height:320px"></div>
+  <h3>撰写 + 修订循环流程 <small style="color:var(--text-3);font-weight:400;font-size:.75rem">🖱 拖拽 · 滚轮缩放</small></h3>
+  <div id="loop-lunwen" class="wf-canvas"></div>
 
   <h3>关键设计决策</h3>
   <ul>
@@ -198,76 +221,24 @@
 <footer class="footer">
   © 2026 CYZ &nbsp;·&nbsp; <a href="../index.html">返回首页</a> &nbsp;·&nbsp;
   其他案例：<a href="cyz-ai-agent.html">🎣 钓鱼大师 AI 智能体</a> &nbsp;·&nbsp;
-  <a href="https://github.com/cyz2004/lunwencyz" target="_blank" rel="noopener">GitHub</a>
+  <a href="https://github.com/Cheneugene1/lunwencyz" target="_blank" rel="noopener">GitHub</a>
 </footer>
 
 <script src="../assets/js/main.js"></script>
+<script src="../assets/js/workflow-init.js"></script>
 <script>
-  (function() {
-    if (typeof WorkflowCanvas === 'undefined' || typeof LUNWEN_ARCH_DATA === 'undefined') return;
-    const el = document.getElementById('arch-lunwen');
-    if (!el) return;
-    const wf = new WorkflowCanvas({ container: el, nodes: LUNWEN_ARCH_DATA.nodes, edges: LUNWEN_ARCH_DATA.edges });
-    if (typeof Panzoom === 'undefined') return;
-    setTimeout(() => {
-      const svg = el.querySelector('svg');
-      if (!svg) return;
-      const wrap = document.createElement('div');
-      wrap.className = 'panzoom-wrap';
-      svg.parentNode.insertBefore(wrap, svg);
-      wrap.appendChild(svg);
-      const pz = Panzoom(wrap, { maxScale: 3, minScale: 0.3, canvas: true, animate: true, cursor: 'grab' });
-      wrap.addEventListener('wheel', (e) => { e.preventDefault(); pz.zoomWithWheel(e); }, { passive: false });
-      el.querySelectorAll('.wf-node').forEach(nodeEl => {
-        nodeEl.addEventListener('mouseenter', () => {
-          const nid = nodeEl.getAttribute('data-node-id');
-          const connected = new Set([nid]);
-          LUNWEN_ARCH_DATA.edges.forEach(e => { if (e.from === nid) connected.add(e.to); if (e.to === nid) connected.add(e.from); });
-          el.classList.add('dimmed');
-          el.querySelectorAll('.wf-node').forEach(n => { if (connected.has(n.getAttribute('data-node-id'))) n.classList.add('connected'); });
-          el.querySelectorAll('.wf-edge-group').forEach(ed => { const d = ed.getAttribute('data-edge').split('-'); if (d[0] === nid || d[1] === nid) ed.classList.add('connected'); });
-        });
-        nodeEl.addEventListener('mouseleave', () => {
-          el.classList.remove('dimmed');
-          el.querySelectorAll('.wf-node,.wf-edge-group').forEach(e => e.classList.remove('connected'));
-        });
-      });
-    }, 300);
-  })();
-</script>
-<script>
-  // Writing loop canvas
-  (function() {
-    if (typeof WorkflowCanvas === 'undefined' || typeof WRITING_LOOP_DATA === 'undefined') return;
-    const el = document.getElementById('loop-lunwen');
-    if (!el) return;
-    const wf = new WorkflowCanvas({ container: el, nodes: WRITING_LOOP_DATA.nodes, edges: WRITING_LOOP_DATA.edges });
-    if (typeof Panzoom === 'undefined') return;
-    setTimeout(() => {
-      const svg = el.querySelector('svg');
-      if (!svg) return;
-      const wrap = document.createElement('div');
-      wrap.className = 'panzoom-wrap';
-      svg.parentNode.insertBefore(wrap, svg);
-      wrap.appendChild(svg);
-      const pz = Panzoom(wrap, { maxScale: 2.5, minScale: 0.4, canvas: true, animate: true, cursor: 'grab' });
-      wrap.addEventListener('wheel', (e) => { e.preventDefault(); pz.zoomWithWheel(e); }, { passive: false });
-      el.querySelectorAll('.wf-node').forEach(nodeEl => {
-        nodeEl.addEventListener('mouseenter', () => {
-          const nid = nodeEl.getAttribute('data-node-id');
-          const connected = new Set([nid]);
-          WRITING_LOOP_DATA.edges.forEach(e => { if (e.from === nid) connected.add(e.to); if (e.to === nid) connected.add(e.from); });
-          el.classList.add('dimmed');
-          el.querySelectorAll('.wf-node').forEach(n => { if (connected.has(n.getAttribute('data-node-id'))) n.classList.add('connected'); });
-          el.querySelectorAll('.wf-edge-group').forEach(ed => { const d = ed.getAttribute('data-edge').split('-'); if (d[0] === nid || d[1] === nid) ed.classList.add('connected'); });
-        });
-        nodeEl.addEventListener('mouseleave', () => {
-          el.classList.remove('dimmed');
-          el.querySelectorAll('.wf-node,.wf-edge-group').forEach(e => e.classList.remove('connected'));
-        });
-      });
-    }, 300);
-  })();
+  CYZWorkflow.init({
+    el: document.getElementById('arch-lunwen'),
+    nodes: LUNWEN_ARCH_DATA.nodes,
+    edges: LUNWEN_ARCH_DATA.edges,
+  });
+  CYZWorkflow.init({
+    el: document.getElementById('loop-lunwen'),
+    nodes: WRITING_LOOP_DATA.nodes,
+    edges: WRITING_LOOP_DATA.edges,
+    maxScale: 2.5,
+    minScale: 0.4,
+  });
 </script>
 </body>
 </html>

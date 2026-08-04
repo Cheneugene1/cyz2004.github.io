@@ -1,166 +1,138 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CYZ — AI Engineer</title>
-  <meta name="description" content="个人主页 — AI Agent 项目案例展示">
-  <meta property="og:title" content="CYZ — AI Engineer">
-  <meta property="og:description" content="两个 AI Agent 项目案例：钓鱼大师智能体 & 论文写作智能体">
+  <title>CYZ — AI Engineer & Agent Builder</title>
+  <meta name="description" content="个人主页 — AI Agent 项目案例：钓鱼大师智能体、论文写作智能体、Agent 治理系统">
+  <meta property="og:title" content="CYZ — AI Engineer & Agent Builder">
+  <meta property="og:description" content="三个 AI Agent 项目，从架构到落地。把 LLM 变成能干活的东西。">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://cyz2004.github.io/images/og-preview.png">
+  <script>
+    // Theme init — before paint, avoids flash of wrong theme.
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('cyz-theme'); } catch (e) {}
+      if (!t) t = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
   <link rel="stylesheet" href="assets/css/style.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230b0b10'/><text x='50' y='72' font-size='62' text-anchor='middle' fill='%238b7cf6' font-weight='bold'>C</text></svg>">
 </head>
 <body>
 
 <nav class="nav">
   <div class="nav-inner">
-    <a href="index.html" class="nav-logo">🧠 CYZ</a>
+    <a href="index.html" class="nav-logo">CYZ<span class="dot">.</span></a>
+    <div class="nav-links">
+      <a href="#projects" class="nav-link">Projects</a>
+      <a href="#about" class="nav-link">About</a>
+      <a href="#contact" class="nav-link">Contact</a>
+      <a href="https://github.com/Cheneugene1" class="nav-link external" target="_blank" rel="noopener">GitHub ↗</a>
+      <button class="theme-toggle" aria-label="切换深色/浅色主题" type="button">
+        <span class="icon-sun">☀️</span><span class="icon-moon">🌙</span>
+      </button>
+    </div>
   </div>
 </nav>
 
-<!-- ================================================================
-     DESK SCENE
-     Monitor (top) → Stand → Desk → Keyboard + Mouse (bottom)
-     ================================================================ -->
-<section class="desk-scene reveal">
+<main>
 
-  <!-- === Monitor === -->
-  <div class="monitor-outer" id="js-monitor-area">
-    <div class="monitor-bezel">
-      <div class="monitor-inner">
-        <div class="scr-bar">
-          <span class="scr-dot r"></span>
-          <span class="scr-dot y"></span>
-          <span class="scr-dot g"></span>
-          <span class="scr-title">portfolio — localhost</span>
-        </div>
-        <div class="scr-cards">
-          <a href="case/cyz-ai-agent.html" class="scr-card">
-            <span class="scr-icon">🎣</span>
-            <div>
-              <div class="scr-name">钓鱼大师 AI 智能体</div>
-              <div class="scr-sub">Spring AI · 百炼 · ReAct · 7 Tools</div>
-            </div>
-            <span class="scr-arrow">→</span>
-          </a>
-          <a href="case/lunwencyz.html" class="scr-card">
-            <span class="scr-icon">📝</span>
-            <div>
-              <div class="scr-name">论文写作智能体</div>
-              <div class="scr-sub">DeepSeek · 检索→撰写→修订</div>
-            </div>
-            <span class="scr-arrow">→</span>
-          </a>
-        </div>
-        <div class="scr-term">
-          <span class="scr-prompt">❯</span>
-          <span class="scr-cmd">cat /home/cyz/projects.md</span>
-          <span class="scr-cursor">▌</span>
-        </div>
-      </div>
+  <!-- ============ Hero ============ -->
+  <section class="hero">
+    <div class="hero-eyebrow">AI Engineer · Agent Builder</div>
+    <h1 class="hero-title">CYZ<span class="accent">.</span></h1>
+    <p class="hero-sub">
+      把 LLM 变成能干活的东西。三个 AI Agent 项目——从架构设计到落地部署，
+      全部记录在案。
+    </p>
+    <div class="hero-links">
+      <a href="#projects" class="hero-link">查看项目 ↓</a>
+      <a href="https://github.com/Cheneugene1" class="hero-link" target="_blank" rel="noopener">GitHub ↗</a>
+      <a href="mailto:2945414705@qq.com" class="hero-link">Email</a>
     </div>
-    <div class="monitor-stand">
-      <div class="stand-neck"></div>
-      <div class="stand-base"></div>
+  </section>
+
+  <!-- ============ Projects ============ -->
+  <section class="section-block reveal" id="projects">
+    <h2 class="section-title"><span class="num">01.</span>Projects</h2>
+    <div class="projects-grid">
+
+      <a class="project-card" href="case/cyz-ai-agent.html">
+        <div class="project-icon">🎣</div>
+        <h3 class="project-title">钓鱼大师 AI 智能体</h3>
+        <p class="project-desc">面向钓鱼爱好者的对话智能体。ReAct 推理-行动循环，7 大工具 + 4 大场景入口，RAG 查询重写提升召回。</p>
+        <div class="project-tags">
+          <span class="tag">Spring AI</span><span class="tag">ReAct</span><span class="tag">RAG</span>
+        </div>
+        <div class="project-foot">
+          <span class="project-go">完整案例</span>
+          <span class="project-arrow">查看 →</span>
+        </div>
+      </a>
+
+      <a class="project-card" href="case/lunwencyz.html">
+        <div class="project-icon">📝</div>
+        <h3 class="project-title">论文写作智能体</h3>
+        <p class="project-desc">对话式学术写作助手。文献检索去重 → 大纲 → 逐章撰写 → 多候选择优 → 质量评估 → 自动修订闭环。</p>
+        <div class="project-tags">
+          <span class="tag">DeepSeek</span><span class="tag">CLI</span><span class="tag">状态机</span>
+        </div>
+        <div class="project-foot">
+          <span class="project-go">完整案例</span>
+          <span class="project-arrow">查看 →</span>
+        </div>
+      </a>
+
+      <a class="project-card" href="case/agent-governance.html">
+        <div class="project-icon">🛡️</div>
+        <h3 class="project-title">Agent 治理系统</h3>
+        <p class="project-desc">模型无关、证据驱动的 Agent 治理协议：收据 > 自述，确定性门禁，盲评防自夸，受控自进化。三轨压测验证。</p>
+        <div class="project-tags">
+          <span class="tag">MCP</span><span class="tag">Hooks</span><span class="tag">收据</span>
+        </div>
+        <div class="project-foot">
+          <span class="project-go">完整案例</span>
+          <span class="project-arrow">查看 →</span>
+        </div>
+      </a>
+
     </div>
-  </div>
+  </section>
 
-  <!-- === Desk: keyboard + mouse === -->
-  <div class="desk-area">
-    <div class="desk-board">
-      <!-- Keyboard: 5 rows, Chinese/keyword keys highlighted -->
-      <div class="keyboard-big">
-        <!-- Row 0 — normal -->
-        <div class="krow">
-          <span class="key k-sm">~</span><span class="key k-sm">1</span><span class="key k-sm">2</span><span class="key k-sm">3</span><span class="key k-sm">4</span><span class="key k-sm">5</span><span class="key k-sm">6</span><span class="key k-sm">7</span><span class="key k-sm">8</span><span class="key k-sm">9</span><span class="key k-sm">0</span><span class="key k-med">=</span><span class="key k-lg">⌫</span>
-        </div>
-        <!-- Row 1 -->
-        <div class="krow">
-          <span class="key k-lg">Tab</span>
-          <span class="key accent">Hi</span><span class="key accent">，</span><span class="key accent">我</span><span class="key accent">是</span>
-          <span class="key accent brand">CYZ</span>
-          <span class="key accent">AI</span>
-          <span class="key accent">Engineer</span>
-          <span class="key accent">全</span><span class="key accent">栈</span><span class="key accent">偏</span><span class="key accent">后</span>
-          <span class="key k-lg">\</span>
-        </div>
-        <!-- Row 2 -->
-        <div class="krow">
-          <span class="key k-xl">Caps</span>
-          <span class="key accent">折</span><span class="key accent">腾</span>
-          <span class="key accent brand">Agent</span>
-          <span class="key accent">搭</span><span class="key accent">过</span>
-          <span class="key accent brand">ReAct</span>
-          <span class="key accent">智</span><span class="key accent">能</span><span class="key accent">体</span>
-          <span class="key accent">论</span><span class="key accent">文</span>
-          <span class="key k-xl">Enter</span>
-        </div>
-        <!-- Row 3 -->
-        <div class="krow">
-          <span class="key k-xxl">Shift</span>
-          <span class="key accent">写</span><span class="key accent">作</span><span class="key accent">流</span><span class="key accent">水</span><span class="key accent">线</span>
-          <span class="key accent brand">RAG</span>
-          <span class="key accent">知</span><span class="key accent">识</span><span class="key accent">库</span>
-          <span class="key accent brand">→</span>
-          <span class="key k-xxl">Shift</span>
-        </div>
-        <!-- Row 4 -->
-        <div class="krow">
-          <span class="key k-med">Ctrl</span><span class="key k-med">Win</span><span class="key k-med">Alt</span>
-          <span class="key k-space">把 LLM 变成能干活的东西 · 两个 AI Agent 项目从架构到落地</span>
-          <span class="key k-med">Alt</span><span class="key k-sm">Fn</span><span class="key k-med">Ctrl</span>
-        </div>
-      </div>
-
-      <!-- Mouse -->
-      <div class="mouse-big" id="js-mouse-visual"></div>
+  <!-- ============ About ============ -->
+  <section class="section-block reveal" id="about">
+    <h2 class="section-title"><span class="num">02.</span>About</h2>
+    <p class="about-text">
+      我是 <strong>CYZ</strong>，一名 AI 工程师，专注构建真正能干活的大模型应用。
+      相信 <strong>模型负责聪明，机制负责可信</strong>——从 ReAct 智能体、RAG 流水线，
+      到一套约束 Agent 行为、让完成声明可被复核的治理框架。
+    </p>
+    <div class="about-list">
+      <div class="about-item"><strong>REACT · RAG</strong>自研推理-行动循环，查询重写 + 向量检索完整流水线</div>
+      <div class="about-item"><strong>GOVERNANCE</strong>收据 > 自述、确定性门禁、盲评防自夸——可信任的 Agent</div>
+      <div class="about-item"><strong>FULLSTACK</strong>Java / Python 后端，SSE 流式、CLI、纯静态站落地</div>
     </div>
-  </div>
+  </section>
 
-</section>
+  <!-- ============ Contact ============ -->
+  <section class="section-block reveal" id="contact">
+    <h2 class="section-title"><span class="num">03.</span>Contact</h2>
+    <div class="contact-links">
+      <a class="contact-link" href="https://github.com/Cheneugene1" target="_blank" rel="noopener">GitHub ↗</a>
+      <a class="contact-link" href="https://github.com/Cheneugene1/blog" target="_blank" rel="noopener">Blog ↗</a>
+      <a class="contact-link" href="mailto:2945414705@qq.com">Email</a>
+    </div>
+  </section>
 
-<!-- ======== Below ======== -->
-<div class="links-bottom reveal">
-  <a href="https://github.com/cyz2004" target="_blank" rel="noopener">GitHub</a>
-  <a href="mailto:2945414705@qq.com">Email</a>
-</div>
+</main>
 
 <footer class="footer">
-  © 2026 CYZ &nbsp;·&nbsp; <a href="PLAN.md">搭建计划</a>
+  © 2026 CYZ &nbsp;·&nbsp; 源码即站点 · 零构建静态站
 </footer>
 
 <script src="assets/js/main.js"></script>
-<script>
-  // Mouse follows cursor in screen area
-  (function(){
-    var monitor = document.getElementById('js-monitor-area');
-    var mouseEl = document.getElementById('js-mouse-visual');
-    if (!monitor || !mouseEl) return;
-
-    var rect;
-    function uR(){ rect = monitor.getBoundingClientRect(); }
-    uR(); window.addEventListener('resize', uR);
-
-    var over = false, tx = 0, ty = 0, cx = 0, cy = 0;
-
-    monitor.addEventListener('mouseenter', function(){ over = true; uR(); });
-    monitor.addEventListener('mouseleave', function(){ over = false; tx = 0; ty = 0; });
-    monitor.addEventListener('mousemove', function(e){
-      if (!over) return;
-      var rx = (e.clientX - rect.left) / rect.width;
-      var ry = (e.clientY - rect.top) / rect.height;
-      tx = -12 + rx * 24;
-      ty = -4 + ry * 8;
-    });
-    (function anim(){
-      cx += (tx - cx) * 0.08;
-      cy += (ty - cy) * 0.08;
-      mouseEl.style.transform = 'translate(' + cx.toFixed(1) + 'px, ' + cy.toFixed(1) + 'px)';
-      requestAnimationFrame(anim);
-    })();
-  })();
-</script>
 </body>
 </html>

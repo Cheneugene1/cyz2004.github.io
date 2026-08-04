@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agent 治理系统 — CYZ 案例</title>
+  <meta name="description" content="模型无关、证据驱动的 Agent 治理协议：收据>自述、确定性门禁、盲评防自夸">
+  <meta property="og:title" content="Agent 治理系统 — CYZ 案例">
+  <meta property="og:description" content="把聪明的模型变成可信赖的执行者：收据>自述、确定性门禁、盲评防自夸、受控自进化。三轨压测验证。">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://cyz2004.github.io/images/og-preview.png">
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('cyz-theme'); } catch (e) {}
+      if (!t) t = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@panzoom/panzoom@4.6.0/dist/panzoom.min.js"></script>
+  <script src="../assets/js/workflow-canvas.js"></script>
+  <script src="../assets/js/workflow-data-governance.js"></script>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="../index.html" class="nav-logo">CYZ<span class="dot">.</span></a>
+    <div class="nav-links">
+      <a href="../index.html" class="nav-link">返回首页</a>
+      <button class="theme-toggle" aria-label="切换深色/浅色主题" type="button">
+        <span class="icon-sun">☀️</span><span class="icon-moon">🌙</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<nav class="case-subnav" aria-label="页面内导航">
+  <div class="case-subnav-inner">
+    <a href="#overview" class="subnav-link"><span class="sub-num">01</span>概览</a>
+    <a href="#architecture" class="subnav-link"><span class="sub-num">02</span>架构</a>
+    <a href="#demo" class="subnav-link"><span class="sub-num">03</span>演示</a>
+    <a href="#retrospective" class="subnav-link"><span class="sub-num">04</span>复盘</a>
+    <a href="#source" class="subnav-link"><span class="sub-num">05</span>源码</a>
+  </div>
+</nav>
+
+<div class="case-container">
+
+<!-- ========== Hero ========== -->
+<header class="case-hero">
+  <div class="breadcrumb"><a href="../index.html">首页</a> / <span>Agent 治理系统</span></div>
+  <h1>🛡️ Agent 治理系统</h1>
+  <p class="subtitle">模型无关、证据驱动、不可自批、受控进化的 Agent 治理协议 + 参考实现。把「聪明的模型」变成「可信赖的执行者」——模型负责聪明，机制负责可信。</p>
+  <div class="meta">
+    <span class="tag">Claude Code</span>
+    <span class="tag">Python</span>
+    <span class="tag">MCP</span>
+    <span class="tag">Hooks</span>
+    <span class="tag">三轨压测</span>
+    <a class="badge badge-gh" href="https://github.com/Cheneugene1/agent-governance" target="_blank" rel="noopener">🔗 GitHub</a>
+  </div>
+</header>
+
+<!-- ========== 1. 项目概览 ========== -->
+<section class="section reveal" id="overview">
+  <h2><span class="num">01.</span> 项目概览</h2>
+  <p>
+    <strong>Agent 治理系统</strong> 是一套治理「agent 怎么工作」的协议——它不关心哪个模型在工作。
+    裸 agent（哪怕是 frontier 模型）有三个结构性缺陷，这个项目用<strong>机械机制</strong>（不是提示词）逐个堵住：
+  </p>
+  <ul>
+    <li><strong>会过度声称</strong>：「修好了」「做完了」可能只是自述，实际测试没过。→ <strong>收据 &gt; 自述</strong>：完成必须被真实执行收据复核。</li>
+    <li><strong>会越界</strong>：写文件可以绕过提示词里的「别写这里」。→ <strong>确定性 gate</strong>：工具调用越界写，harness 层 exit 2 阻断，不讲理。</li>
+    <li><strong>会自评虚高</strong>：让 agent 给自己打分，它倾向自我恭维。→ <strong>盲评/复盘</strong>：隔离上下文打分，决策质量与结果分开。</li>
+  </ul>
+
+  <h3>核心机制</h3>
+  <ul>
+    <li><strong>Harness 收据（run_manifest）</strong>：真实执行留痕——命令 / 退出码 / 输出哈希；完成必须收据，禁自述</li>
+    <li><strong>确定性 gate（check_path）</strong>：PreToolUse 越界写 exit 2，与模型能力无关</li>
+    <li><strong>Capsule 契约</strong>：TASK.md + contract.yaml，写范围 / 禁止项 / 验收 / claim 边界，approved 后不可原地改</li>
+    <li><strong>双轴对抗（决策门）</strong>：红队查事实 + 哲学评价值，两个独立子代理从不同轴给方案施压</li>
+    <li><strong>盲评 / 复盘</strong>：隔离上下文打分，防自我恭维；零低分 = 可疑信号</li>
+    <li><strong>进化台账</strong>：每条规则修订留痕——为什么 / 证据 / 谁批 / 怎么验证，派生新版本而非原地改</li>
+  </ul>
+</section>
+
+<!-- ========== 2. 架构设计 ========== -->
+<section class="section reveal" id="architecture">
+  <h2><span class="num">02.</span> 架构设计</h2>
+
+  <h3>系统架构图 <small style="color:var(--text-3);font-weight:400;font-size:.75rem">🖱 拖拽 · 滚轮缩放</small></h3>
+  <div id="arch-gov" class="wf-canvas"></div>
+
+  <h3>治理环流程（宪法 §4） <small style="color:var(--text-3);font-weight:400;font-size:.75rem">🖱 拖拽 · 滚轮缩放</small></h3>
+  <div id="ring-gov" class="wf-canvas"></div>
+
+  <h3>关键设计决策</h3>
+  <ul>
+    <li><strong>三权分立</strong>：探测器（机械 gate / 盲评 / 收据）只管按规则、不可被说动；提议器（模型）可被证据推翻；审批器（用户）是语义最终权威。任何角色不得同时担任另一角色。</li>
+    <li><strong>硬核心 vs 可演进层</strong>：「收窄一项安全保证」= 语义变化 = 必须用户逐字批准，不允许多数投票或 agent 自判；车道定义、allowed_paths 等细节随证据进化。</li>
+    <li><strong>冲突裁决顺序</strong>：receipt &gt; approval &gt; decision &gt; fact &gt; observation &gt; proposal；unknown 不参与裁决、禁猜。</li>
+    <li><strong>为什么模型无关</strong>：协议只要求 harness 满足四条（真实收据 / 确定性阻断 / 独立复评 / 用户逐字授权）。换模型只换适配器，治理环不变。</li>
+    <li><strong>可移植的参考实现</strong>：Claude Code（hooks + MCP）+ DeepSeek V4 Flash 实跑，10 次治理环 ≈ $0.014——治理不是贵的事，是便宜的事。</li>
+  </ul>
+</section>
+
+<!-- ========== 3. 功能演示 ========== -->
+<section class="section reveal" id="demo">
+  <h2><span class="num">03.</span> 功能演示</h2>
+
+  <h3>证据分级——什么才算「完成」</h3>
+  <table class="data-table">
+    <thead>
+      <tr><th>类型</th><th>定义</th><th>证据力</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>receipt</strong></td><td>受信任 Harness 直接执行生成的权威记录（命令/退出码/输出哈希）</td><td>✅ 满足验收</td></tr>
+      <tr><td><strong>fact</strong></td><td>可由文件 / 命令结果 / 稳定来源独立复核</td><td>✅ 验收输入</td></tr>
+      <tr><td><strong>observation</strong></td><td>agent 自述、hook 无退出码记录</td><td>⚠️ 仅线索</td></tr>
+      <tr><td><strong>proposal</strong></td><td>未执行方案</td><td>✖ 无证据力</td></tr>
+      <tr><td><strong>unknown</strong></td><td>证据不足</td><td>禁猜</td></tr>
+    </tbody>
+  </table>
+
+  <h3>一次治理 run 的收据流水</h3>
+  <div class="codeblock"><span class="k">→</span> start_run(session_id=<span class="s">"sess-01"</span>, task_id=<span class="s">"t-03"</span>)
+<span class="k">←</span> { <span class="s">"run_handle"</span>: <span class="s">"r_a1b2…"</span>, <span class="s">"status"</span>: <span class="s">"running"</span> }
+
+<span class="k">→</span> append_receipt(run_handle=<span class="s">"r_a1b2…"</span>, tool=<span class="s">"Bash"</span>,
+                   command=<span class="s">"python vision/describe_image.py shot.png"</span>, exit_code=0)
+<span class="k">←</span> { <span class="s">"seq"</span>: 1, <span class="s">"receipt_count"</span>: 1, <span class="s">"exit_code"</span>: 0 }
+
+<span class="k">→</span> check_complete(run_handle=<span class="s">"r_a1b2…"</span>, min_receipts=1)
+<span class="k">←</span> { <span class="s">"ok"</span>: <span class="k">true</span>, <span class="s">"receipt_count"</span>: 1, <span class="s">"failed_exit_codes"</span>: [] }</div>
+
+  <div class="callout">
+    💰 <strong>成本实录</strong>：DeepSeek 上跑 10 次完整治理环 ≈ <strong>$0.014</strong>。
+    治理不是贵的事，是便宜的事。
+  </div>
+</section>
+
+<!-- ========== 4. 项目复盘 ========== -->
+<section class="section reveal" id="retrospective">
+  <h2><span class="num">04.</span> 项目复盘</h2>
+
+  <div class="retro-grid">
+
+    <div class="retro-col good">
+      <h4>✅ 做得好的</h4>
+      <ul>
+        <li>收据 &gt; 自述真的抓到了 overclaim：「计数完成」实际 414≠370，「PR 达标」实际缺官方字面串——harness 收据否决</li>
+        <li>确定性 gate 兜住越界写：Bash 写逃过 Edit/Write gate，但被 change audit 记录、未逃逸</li>
+        <li>盲评纠正了评价者：自评把某决策降级为「合格」，盲评独立判定「模范」——决策质量与系统洞分离</li>
+        <li>进化环闭合两次（EVO-1 规则修订 / EVO-2 harness 修复），台账全程可查</li>
+        <li>机制全验证过且便宜，可直接移植到别的模型/宿主</li>
+      </ul>
+    </div>
+
+    <div class="retro-col bad">
+      <h4>❌ 踩坑的</h4>
+      <ul>
+        <li>Bash 写路径无确定性预阻断——只有事后审计，是 EVO-1a 已知洞</li>
+        <li>PostToolUse hook 踩到 Claude Code v2.x 已知 bug（#59513 / #36310 / #82314），收据追加重连</li>
+        <li>SessionStart 自检的「真实触发」待验证，启动体检的覆盖有盲区</li>
+        <li>双轴对抗偶尔会绕圈——需要主 agent 显式裁决收口，否则讨论发散</li>
+      </ul>
+    </div>
+
+    <div class="retro-col next">
+      <h4>🔄 如果重来…</h4>
+      <ul>
+        <li>更早引入盲评（隔离上下文打分），自评环节一上来就配对手</li>
+        <li>把 gate 下沉到更底层——Bash 也要确定性预阻断，而不是仅靠审计</li>
+        <li>先定义「什么值得对抗」的触发清单，避免给既定结论补背书</li>
+        <li>三轨压测一开始就做——不同量纲才暴露 overclaim 的模式</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<!-- ========== 源码目录 ========== -->
+<section class="section reveal" id="source">
+  <h2><span class="num">05.</span> 源码结构</h2>
+  <div class="src-tree">
+<span class="dir">governance-pilot/</span>
+├── <span class="file">CONSTITUTION.md</span>      <span class="cmt">// 治理协议本体（硬核心 + 可演进层）</span>
+├── <span class="file">GOVERNANCE.md</span>       <span class="cmt">// 说明文档：是什么 / 为什么有效 / 怎么用</span>
+├── <span class="file">server.py</span>           <span class="cmt">// MCP server: start_run / append_receipt / check_complete</span>
+├── <span class="file">store.py</span>            <span class="cmt">// 收据 store（provenance 分级）</span>
+├── <span class="dir">hooks/</span>               <span class="cmt">// 确定性机制</span>
+│   ├── <span class="file">check_path.py</span>       <span class="cmt">// PreToolUse gate：越界写 exit 2</span>
+│   ├── <span class="file">record_receipt.py</span>   <span class="cmt">// PostToolUse：命令留痕</span>
+│   └── <span class="file">check_complete.py</span>   <span class="cmt">// Stop：完成门禁</span>
+├── <span class="file">smoke/self_check.py</span>  <span class="cmt">// 会话自检（MCP/gate/store 体检）</span>
+├── <span class="dir">task-capsules/</span>       <span class="cmt">// capsule 模板与 run 留痕</span>
+├── <span class="dir">scenario-tracks/</span>     <span class="cmt">// 三轨 benchmark（tau / terminal / agencybench）</span>
+└── <span class="dir">results/</span>             <span class="cmt">// 复盘 / 台账 / 评价 / 进化台账</span>
+  </div>
+</section>
+
+</div><!-- /case-container -->
+
+<footer class="footer">
+  © 2026 CYZ &nbsp;·&nbsp; <a href="../index.html">返回首页</a> &nbsp;·&nbsp;
+  其他案例：<a href="cyz-ai-agent.html">🎣 钓鱼大师 AI 智能体</a> &nbsp;·&nbsp;
+  <a href="lunwencyz.html">📝 论文写作智能体</a> &nbsp;·&nbsp;
+  <a href="https://github.com/Cheneugene1/agent-governance" target="_blank" rel="noopener">GitHub</a>
+</footer>
+
+<script src="../assets/js/main.js"></script>
+<script src="../assets/js/workflow-init.js"></script>
+<script>
+  CYZWorkflow.init({
+    el: document.getElementById('arch-gov'),
+    nodes: GOVERNANCE_ARCH_DATA.nodes,
+    edges: GOVERNANCE_ARCH_DATA.edges,
+  });
+  CYZWorkflow.init({
+    el: document.getElementById('ring-gov'),
+    nodes: GOVERNANCE_RING_DATA.nodes,
+    edges: GOVERNANCE_RING_DATA.edges,
+    maxScale: 2.5,
+    minScale: 0.4,
+  });
+</script>
+</body>
+</html>
